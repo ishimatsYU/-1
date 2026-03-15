@@ -1,0 +1,38 @@
+/* カスタムスタイル（Tailwind補助） */
+
+/* タブ切り替え */
+.tab-btn {
+  transition: all 0.2s ease;
+}
+
+.category-tab {
+  transition: all 0.2s ease;
+}
+
+.tab-content {
+  animation: fadeIn 0.2s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* モーダル */
+#modal { backdrop-filter: blur(2px); }
+
+/* テーブル */
+table th, table td { vertical-align: middle; }
+
+/* スマホ調整 */
+@media (max-width: 768px) {
+  .container { padding-left: 1rem; padding-right: 1rem; }
+  .tab-btn { padding-left: 0.5rem; padding-right: 0.5rem; font-size: 0.875rem; }
+  .category-tab { padding-left: 0.75rem; padding-right: 0.75rem; font-size: 0.875rem; }
+}
+
+/* スクロール可能フォーム */
+#usage-items-container {
+  max-height: 400px;
+  overflow-y-auto;
+}

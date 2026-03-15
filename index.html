@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>郵便用品管理システム</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-gray-50">
+    <div class="container mx-auto px-4 py-8">
+        <h1 class="text-3xl font-bold text-gray-800 mb-8 text-center">
+            <i class="fas fa-stamp text-blue-500 mr-2"></i>郵便用品管理アプリ
+        </h1>
+
+        <!-- タブナビゲーション -->
+        <div class="bg-white rounded-lg shadow-md mb-6">
+            <div class="flex border-b border-gray-200 flex-wrap">
+                <button type="button" onclick="showTab('inventory')" class="tab-btn px-4 py-2 rounded-md font-medium transition-colors text-gray-600 hover:text-gray-900" data-tab="inventory">
+                    <i class="fas fa-box mr-2"></i>在庫管理
+                </button>
+                <button type="button" onclick="showTab('purchase')" class="tab-btn px-4 py-2 rounded-md font-medium transition-colors text-gray-600 hover:text-gray-900" data-tab="purchase">
+                    <i class="fas fa-shopping-cart mr-2"></i>購入記録
+                </button>
+                <button type="button" onclick="showTab('usage')" class="tab-btn px-4 py-2 rounded-md font-medium transition-colors text-gray-600 hover:text-gray-900" data-tab="usage">
+                    <i class="fas fa-paper-plane mr-2"></i>使用記録
+                </button>
+                <button type="button" onclick="showTab('reports')" class="tab-btn px-4 py-2 rounded-md font-medium transition-colors text-gray-600 hover:text-gray-900" data-tab="reports">
+                    <i class="fas fa-chart-bar mr-2"></i>レポート
+                </button>
+                <button type="button" onclick="showTab('settings')" class="tab-btn px-4 py-2 rounded-md font-medium transition-colors text-gray-600 hover:text-gray-900" data-tab="settings">
+                    <i class="fas fa-cog mr-2"></i>設定
+                </button>
+            </div>
+        </div>
+
+        <!-- メインコンテンツ -->
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <!-- 在庫管理タブ -->
+            <div id="inventory-tab" class="tab-content">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-4">在庫管理</h2>
+
+                <!-- カテゴリタブ -->
+                <div id="category-tabs" class="bg-gray-50 rounded-lg p-2 mb-6 flex flex-wrap gap-2 border border-gray-200">
+                </div>
+
+                <!-- 商品在庫テーブル -->
+                <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">商品在庫</h3>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">商品名</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">金額</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">在庫個数</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">操作</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="stamp-inventory" class="bg-white divide-y divide-gray-200">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 購入記録タブ -->
+            <div id="purchase-tab" class="tab-content hidden">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-4">購入記録</h2>
+
+                <!-- 購入記録追加フォーム -->
+                <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">購入記録の追加</h3>
+                    <form id="purchase-form" class="space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">購入日付</label>
+                                <input type="date" id="purchase-date" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">事業所</label>
+                                <select id="purchase-office" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500">
+                                    <option value="">選択してください</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div id="purchase-items-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        </div>
+
+                        <div class="flex justify-end">
+                            <button type="submit" class="bg-purple-500 text-white px-6 py-2 rounded-md hover:bg-purple-600 transition-colors">
+                                <i class="fas fa-save mr-1"></i>購入記録を保存
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- 購入記録一覧 -->
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">購入履歴</h3>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">購入日付</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">事業所</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">購入商品</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">合計金額</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="purchase-records" class="bg-white divide-y divide-gray-200">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 使用記録タブ -->
+            <div id="usage-tab" class="tab-content hidden">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-4">使用記録</h2>
+
+                <!-- 使用記録追加フォーム -->
+                <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">使用記録の追加</h3>
+                    <form id="usage-form" class="space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">日付</label>
+                                <input type="date" id="usage-date" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">事業所</label>
+                                <select id="usage-office" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="">選択してください</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">送付先</label>
+                                <input type="text" id="recipient-company" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="会社名など">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">メモ</label>
+                            <textarea id="usage-memo" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="使用に関するメモを入力してください" rows="2"></textarea>
+                        </div>
+
+                        <div id="usage-items-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        </div>
+
+                        <div class="flex justify-end">
+                            <button type="submit" class="bg-blue-500 text-white px-6 py-2 rounded-md hover:bg-blue-600 transition-colors">
+                                <i class="fas fa-save mr-1"></i>使用記録を保存
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- 使用記録一覧 -->
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-xl font-semibold text-gray-800">使用履歴</h3>
+                        <div class="flex space-x-2">
+                            <input type="month" id="filter-month" class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <button onclick="filterUsageRecords()" class="bg-gray-500 text-white px-4 py-2 rounded-md hover:bg-gray-600 transition-colors">
+                                <i class="fas fa-filter mr-1"></i>絞り込み
+                            </button>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">日付</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">事業所</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">送付先</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">メモ</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">使用商品</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">合計金額</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usage-records" class="bg-white divide-y divide-gray-200">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- レポートタブ -->
+            <div id="reports-tab" class="tab-content hidden">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-6">レポート</h2>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- 月次集計 -->
+                    <div class="bg-white rounded-lg shadow-md p-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">月次使用額</h3>
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">月選択</label>
+                            <div class="flex gap-2">
+                                <input type="month" id="monthly-report-month" class="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <button onclick="generateMonthlyReport()" class="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 transition-colors">
+                                    <i class="fas fa-chart-bar mr-1"></i>集計
+                                </button>
+                            </div>
+                        </div>
+                        <div id="monthly-report" class="overflow-x-auto">
+                            <p class="text-gray-500 text-center py-8">月を選択して集計を実行してください</p>
+                        </div>
+                    </div>
+
+                    <!-- 年次集計 -->
+                    <div class="bg-white rounded-lg shadow-md p-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">年次使用額</h3>
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">年選択</label>
+                            <div class="flex gap-2">
+                                <input type="number" id="yearly-report-year" min="2020" max="2030" value="2025" class="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <button onclick="generateYearlyReport()" class="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 transition-colors">
+                                    <i class="fas fa-chart-bar mr-1"></i>集計
+                                </button>
+                            </div>
+                        </div>
+                        <div id="yearly-report" class="overflow-x-auto">
+                            <p class="text-gray-500 text-center py-8">年を選択して集計を実行してください</p>
+                        </div>
+                    </div>
+
+                    <!-- 半期集計 -->
+                    <div class="bg-white rounded-lg shadow-md p-6 lg:col-span-2">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">半期使用額</h3>
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">年と期間選択</label>
+                            <div class="flex gap-2 flex-wrap">
+                                <input type="number" id="halfyearly-report-year" min="2020" max="2030" value="2025" class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="年">
+                                <select id="halfyearly-report-half" class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="">選択してください</option>
+                                    <option value="first">上半期（4月〜9月）</option>
+                                    <option value="second">下半期（10月〜3月）</option>
+                                </select>
+                                <button onclick="generateHalfYearlyReport()" class="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 transition-colors">
+                                    <i class="fas fa-chart-bar mr-1"></i>集計
+                                </button>
+                            </div>
+                        </div>
+                        <div id="halfyearly-report" class="overflow-x-auto">
+                            <p class="text-gray-500 text-center py-8">年と期間を選択して集計を実行してください</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 設定タブ -->
+            <div id="settings-tab" class="tab-content hidden">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-6">設定</h2>
+
+                <!-- 事業所管理 -->
+                <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-xl font-semibold text-gray-800">事業所一覧</h3>
+                        <button onclick="openAddOfficeModal()" class="bg-green-500 text-white px-4 py-2 rounded-md hover:bg-green-600 transition-colors">
+                            <i class="fas fa-plus mr-1"></i>事業所追加
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">事業所名</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="office-list" class="bg-white divide-y divide-gray-200">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 商品管理 -->
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-xl font-semibold text-gray-800">商品一覧</h3>
+                        <button onclick="openAddProductModal()" class="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 transition-colors">
+                            <i class="fas fa-plus mr-1"></i>商品追加
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">カテゴリ</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">商品名</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">金額</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="products-list" class="bg-white divide-y divide-gray-200">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- モーダル -->
+    <div id="modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-6 w-full max-w-md mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h3 id="modal-title" class="text-lg font-semibold"></h3>
+                <button type="button" onclick="closeModal()" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="modal-content"></div>
+        </div>
+    </div>
+
+    <!-- 詳細モーダル -->
+    <div id="detail-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-6 w-full max-w-2xl mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-semibold">使用記録の詳細</h3>
+                <button type="button" onclick="closeDetailModal()" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="detail-modal-content"></div>
+        </div>
+    </div>
+
+    <script src="app.js?v=local"></script>
+    <script src="reports.js?v=local"></script>
+</body>
+</html>
